@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caminho Mais Barato</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛣️%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <h1>Caminho Mais Barato</h1>
+      <p>Encontre a rota de menor custo entre duas capitais, somando combustível e pedágios.</p>
+    </div>
+  </header>
+
+  <main class="container conteudo">
+    <section class="card">
+      <h2>Dados da viagem</h2>
+      <p class="explicacao">Já deixamos um exemplo preenchido. Ajuste os dados e clique em buscar.</p>
+      <form id="formulario" class="formulario">
+        <div class="campo">
+          <label for="origem">Capital de Origem</label>
+          <select id="origem" required>
+            <option value="">Carregando capitais...</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="destino">Capital de Destino</label>
+          <select id="destino" required>
+            <option value="">Carregando capitais...</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="preco">Preço do combustível</label>
+          <div class="com-unidade">
+            <span class="unidade antes">R$</span>
+            <input type="number" id="preco" class="entrada-preco" step="any" min="0.01" value="6.00" required />
+            <span class="unidade depois">por litro</span>
+          </div>
+          <small class="dica">Exemplo: gasolina por volta de R$ 6,00</small>
+        </div>
+
+        <div class="campo">
+          <label for="autonomia">Autonomia do veículo</label>
+          <div class="com-unidade">
+            <input type="number" id="autonomia" class="entrada-autonomia" step="any" min="0.1" value="10" required />
+            <span class="unidade depois">km/L</span>
+          </div>
+          <small class="dica">Carros costumam fazer de 8 a 14 km/L</small>
+        </div>
+
+        <button type="submit" class="botao">Buscar Caminho Mais Barato</button>
+      </form>
+
+      <div id="erro" class="erro hidden" role="alert"></div>
+    </section>
+
+    <section id="resultado" class="card hidden" aria-live="polite">
+      <h2>Caminho de Menor Custo</h2>
+
+      <div id="caminho" class="caminho"></div>
+
+      <div class="total">
+        <span>Valor total da viagem</span>
+        <strong id="valorTotal"></strong>
+      </div>
+
+      <div class="valores">
+        <div class="valor">
+          <span>Combustível</span>
+          <strong id="valorCombustivel"></strong>
+        </div>
+        <div class="valor">
+          <span>Pedágios</span>
+          <strong id="valorPedagio"></strong>
+        </div>
+        <div class="valor">
+          <span>Distância</span>
+          <strong id="distancia"></strong>
+        </div>
+      </div>
+
+      <h3>Tempo médio de execução (1000 execuções)</h3>
+      <p id="comparacao" class="comparacao"></p>
+      <p class="nota-tempo">Os tempos variam um pouco a cada execução, mas a diferença entre os algoritmos se mantém.</p>
+      <div class="tempos">
+        <div class="tempo">
+          <span>Dijkstra com Heap</span>
+          <strong id="tempoDijkstra"></strong>
+          <div class="trilho"><div id="barraDijkstra" class="barra"></div></div>
+          <small id="custoDijkstra"></small>
+        </div>
+        <div class="tempo">
+          <span>Bellman-Ford</span>
+          <strong id="tempoBellmanFord"></strong>
+          <div class="trilho"><div id="barraBellmanFord" class="barra"></div></div>
+          <small id="custoBellmanFord"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Grafo das capitais</summary>
+        <p class="explicacao">Cada capital (vértice) e as capitais vizinhas (arestas) com a distância em km.</p>
+        <div id="listaGrafo" class="lista-grafo"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>TD 02 · Caminho Mais Barato · Teoria de Grafos · Ciência da Computação · UNESC</p>
+    </div>
+  </footer>
+
+  <button type="button" id="botaoTopo" class="botao-topo" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+  <script src="app.js"></script>
+</body>
+</html>
