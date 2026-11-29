@@ -9,7 +9,9 @@ O programa responde a uma pergunta simples:
 
 > "Quero viajar de carro de uma capital brasileira até outra. Qual é o caminho que **gasta menos dinheiro**, somando combustível e pedágios?"
 
-**Para abrir:** use um servidor local, como o Live Server do VS Code (veja a [seção 1](#1-como-rodar-o-projeto)). Abrindo o `index.html` com duplo clique, o navegador bloqueia a leitura do `capitais.json` e as capitais não aparecem.
+**Teste online, sem instalar nada:** [joaomondardo.github.io/TD2-Teoria-de-Grafos](https://joaomondardo.github.io/TD2-Teoria-de-Grafos/)
+
+**Para abrir no computador:** use um servidor local, como o Live Server do VS Code (veja a [seção 1](#1-como-rodar-o-projeto)). Abrindo o `index.html` com duplo clique, o navegador bloqueia a leitura do `capitais.json` e as capitais não aparecem.
 
 ---
 
@@ -37,9 +39,15 @@ O programa responde a uma pergunta simples:
 
 ## 1. Como rodar o projeto
 
+### Jeito mais fácil: online
+
+Abra [joaomondardo.github.io/TD2-Teoria-de-Grafos](https://joaomondardo.github.io/TD2-Teoria-de-Grafos/) em qualquer navegador. A página fica publicada pelo **GitHub Pages**, direto deste repositório, e é atualizada sozinha a cada envio para a branch `main`.
+
+### No próprio computador
+
 O programa precisa ler o arquivo `capitais.json`. Por segurança, os navegadores **não deixam** uma página aberta direto do computador (com duplo clique no `index.html`) ler outros arquivos. Por isso é preciso abrir a página por um **servidor local**. É fácil, e há três jeitos:
 
-### Opção 1 (mais fácil): Live Server no VS Code
+### Opção 1: Live Server no VS Code
 
 1. Instale a extensão **Live Server** no VS Code.
 2. Abra a pasta do projeto.
