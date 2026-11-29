@@ -1,10 +1,15 @@
 # Caminho Mais Barato entre Capitais
 
-Trabalho de Desenvolvimento 02 (TD 02) da disciplina de **Teoria de Grafos**, curso de Ciência da Computação da UNESC.
+- **Aluno:** João Vitor Mondardo dos Santos
+- **Professor:** André Faria Ruaro
+- **Disciplina:** Teoria de Grafos (Ciência da Computação, UNESC, 5ª fase)
+- **Trabalho:** TD 02, Trabalho de Desenvolvimento 02 (2026/2)
 
 O programa responde a uma pergunta simples:
 
 > "Quero viajar de carro de uma capital brasileira até outra. Qual é o caminho que **gasta menos dinheiro**, somando combustível e pedágios?"
+
+**Para abrir:** use um servidor local, como o Live Server do VS Code (veja a [seção 1](#1-como-rodar-o-projeto)). Abrindo o `index.html` com duplo clique, o navegador bloqueia a leitura do `capitais.json` e as capitais não aparecem.
 
 ---
 
@@ -32,20 +37,29 @@ O programa responde a uma pergunta simples:
 
 ## 1. Como rodar o projeto
 
-O programa precisa ler o arquivo `capitais.json`. Por segurança, os navegadores **não deixam** uma página lida direto do computador (clicando duas vezes no `index.html`) abrir outros arquivos. Por isso é preciso abrir por um servidor local, que é bem fácil:
+O programa precisa ler o arquivo `capitais.json`. Por segurança, os navegadores **não deixam** uma página aberta direto do computador (com duplo clique no `index.html`) ler outros arquivos. Por isso é preciso abrir a página por um **servidor local**. É fácil, e há três jeitos:
 
-**Opção 1 (mais fácil): Live Server no VS Code**
+### Opção 1 (mais fácil): Live Server no VS Code
+
 1. Instale a extensão **Live Server** no VS Code.
 2. Abra a pasta do projeto.
 3. Clique com o botão direito em `index.html` e escolha **Open with Live Server**.
 
-**Opção 2: pelo terminal** (precisa do Node.js instalado)
+### Opção 2: com Node.js
+
 ```
 npx serve
 ```
-Depois abra o endereço que aparecer no terminal.
+Depois abra o endereço que aparecer no terminal. Na primeira vez é preciso internet, para baixar o `serve`.
 
-Não é preciso instalar nada além disso. O projeto usa apenas HTML, CSS e JavaScript puro, sem bibliotecas.
+### Opção 3: com Python
+
+```
+python -m http.server
+```
+Depois abra `http://localhost:8000` no navegador.
+
+O projeto não usa nenhuma biblioteca: é só HTML, CSS e JavaScript puro. O único requisito é o servidor local.
 
 ---
 
@@ -75,21 +89,31 @@ Atenção: o caminho mais barato **nem sempre é o mais curto**. Um caminho um p
 
 ## 4. Os dados: o arquivo capitais.json
 
-O professor forneceu este arquivo. Cada capital aparece assim:
+O professor forneceu este arquivo. Ele é uma **lista** (entre colchetes `[ ]`) com um bloco para cada capital. O começo do arquivo é assim:
 
-```json
-{
-  "Manaus": {
-    "toll": 50,
-    "neighbors": {
-      "Boa Vista": 785,
-      "Porto Velho": 901
+```
+[
+  {
+    "Manaus": {
+      "toll": 50,
+      "neighbors": {
+        "Boa Vista": 785,
+        "Porto Velho": 901,
+        ...
+      }
     }
-  }
-}
+  },
+  {
+    "Boa Vista": { ... }
+  },
+  ...
+]
 ```
 
+Aqui aparecem só 2 das 5 vizinhas de Manaus, para o exemplo ficar curto. Os `...` indicam as partes cortadas.
+
 Como ler:
+
 - `"Manaus"` é o nome da capital.
 - `"toll"` (pedágio, em inglês) é o valor cobrado em reais quando você chega nessa capital. Aqui, R$ 50.
 - `"neighbors"` (vizinhas) lista as capitais ligadas por estrada direta e a distância em km. De Manaus a Boa Vista são 785 km.
@@ -128,6 +152,7 @@ Macapá      → (ninguém)
 ```
 
 No código, isso está na classe `Grafo` do `app.js`. Dentro dela há um `Map` (uma espécie de dicionário) chamado `vertices`. Para cada capital ele guarda:
+
 - o **pedágio** daquela capital;
 - um segundo `Map` com as **vizinhas** e as distâncias.
 
@@ -137,14 +162,16 @@ Quando uma estrada é cadastrada, a função `adicionarAresta` escreve a ligaç�
 
 ## 7. Seed: colocando os dados no grafo
 
-**Seed** significa "semente" ou "plantar". É a função `seed` que lê o conteúdo do `capitais.json` e o coloca dentro do grafo.
+**Seed** significa "semente" ou "plantar". Quando a página abre, a função `iniciar` lê o arquivo `capitais.json` com o `fetch`. Depois entrega o conteúdo para a função `seed`, que coloca os dados dentro do grafo.
 
-Ela trabalha em **duas etapas**, e há um motivo importante:
+O `seed` trabalha em **duas etapas**:
 
 1. **Primeira etapa:** cadastra todas as capitais, cada uma com seu pedágio.
 2. **Segunda etapa:** cadastra as estradas entre elas.
 
-Por que não fazer tudo de uma vez? No arquivo, Manaus aparece antes de Cuiabá. Se o programa tentasse ligar Manaus a Cuiabá logo ao ler Manaus, Cuiabá ainda não existiria no grafo e a estrada se perderia. Cadastrando todas as capitais primeiro, isso nunca acontece.
+Por que duas etapas? A função `adicionarAresta` só liga duas capitais que **já existem** no grafo. Cadastrando todas as capitais primeiro, a ligação nunca depende da ordem em que as capitais aparecem no arquivo.
+
+Neste arquivo, cada estrada aparece dos dois lados: Manaus lista Cuiabá, e Cuiabá lista Manaus. Então, com estes dados, nada se perderia mesmo fazendo tudo numa etapa só. Mas se alguma estrada aparecesse de um lado só, e a capital vizinha viesse depois no arquivo, essa estrada se perderia. As duas etapas deixam o Seed seguro em qualquer caso.
 
 ---
 
@@ -153,7 +180,7 @@ Por que não fazer tudo de uma vez? No arquivo, Manaus aparece antes de Cuiabá.
 **Show** significa "mostrar". É a função `show` que exibe cada capital e suas vizinhas.
 
 - Ela escreve o grafo no **console do navegador**. Para ver, aperte `F12` e abra a aba "Console".
-- Na página, o bloco **"Grafo das capitais"** mostra a mesma informação em cards: um por capital, com o pedágio e as vizinhas em etiquetas (por exemplo, "Boa Vista · 785 km").
+- Na página, o bloco **"Grafo das capitais"** mostra a mesma informação em cards: um por capital, com o pedágio e as vizinhas em etiquetas (por exemplo, "Boa Vista · 785 km"). Os cards seguem a ordem do arquivo `capitais.json`, a mesma do console.
 
 Esse bloco vem recolhido. Clique no título para abrir.
 
@@ -176,14 +203,18 @@ Passo a passo, com um exemplo: Porto Alegre → Florianópolis, 476 km, gasolina
 
 O custo da viagem inteira é a soma dos custos de todos os trechos.
 
+**Centavos:** o combustível de cada trecho é arredondado para centavos, como num pagamento de verdade. Isso é feito pela função `custoCombustivel`. Assim, a soma dos trechos mostrados na tela sempre bate com o total. Com preços de três casas, como R$ 5,899, sem esse arredondamento a soma poderia ficar R$ 0,01 diferente.
+
 ### Regra do pedágio
 
-O enunciado diz: *"Considerar o valor cobrado de pedágio quando se passar por uma capital"*. Interpretamos assim:
+O enunciado diz: *"Considerar o valor cobrado de pedágio quando se passar por uma capital (Vértice)"*. Interpretamos assim:
 
 - O pedágio é cobrado **toda vez que você chega a uma capital**, seja uma capital do meio do caminho ou o destino final.
 - A **capital de origem não paga**, porque você já está lá no início.
 
-Na tela, isso aparece como "Partida" (sem pedágio) na primeira capital e "Pedágio R$ …" nas seguintes. A última mostra "Destino · Pedágio R$ …".
+Cobrar ou não o pedágio do destino **não muda qual rota é a mais barata**. Todas as rotas possíveis terminam na mesma capital, então esse pedágio entra em todas elas igualmente. Só o valor total muda.
+
+Na tela, o pedágio aparece na caixinha de cada capital: "Partida" na primeira (sem pedágio), "Pedágio R$ …" nas do meio e "Destino · Pedágio R$ …" na última. As setas entre as capitais mostram os km e o combustível daquele trecho. Assim, o pedágio fica no **vértice** (a capital) e os km e o combustível ficam na **aresta** (a estrada), como no enunciado.
 
 ---
 
@@ -211,9 +242,12 @@ No passo 2, é preciso achar "a capital com o menor custo" várias vezes. Procur
 Imagine uma fila em que **sempre o mais barato fica na frente**. Quando alguém novo entra, ele se encaixa na posição certa. Quando você pede o próximo, o mais barato sai sem esforço. Por dentro, o Heap é uma árvore organizada para que o menor valor fique sempre no topo.
 
 No código está a classe `MinHeap`, escrita à mão (sem biblioteca), com três operações:
+
 - `adicionar`: coloca um item e o "sobe" até a posição certa;
 - `remover`: tira o menor item e reorganiza o resto;
 - `estaVazio`: diz se acabaram os itens.
+
+**Detalhe técnico:** quando o custo de uma capital melhora, ela entra de novo no Heap com o custo novo, e a entrada antiga continua lá. Quando essa entrada antiga sai do Heap, o programa vê que a capital já foi visitada (o conjunto `visitado`) e simplesmente a ignora. Para quem quer o termo técnico, a complexidade é **O((V + E) log V)**, em que V é o número de vértices e E o de arestas.
 
 ### Como o caminho é montado no final
 
@@ -229,11 +263,15 @@ O professor também pediu o algoritmo de **Bellman-Ford**, para comparar com o D
 
 1. Anote custo **R$ 0** na origem e **infinito** nas demais.
 2. Repita (número de capitais − 1) vezes, ou seja, **26 rodadas**:
-   - Passe por **todas as estradas** do mapa.
+   - Passe por **todas as estradas** do mapa. Como cada estrada vale nos dois sentidos, são 100 ligações por rodada.
    - Para cada uma, veja se chegar por ali é mais barato do que o custo já anotado. Se for, atualize.
 3. No final, os custos anotados são os menores possíveis.
 
-Ele não escolhe "a mais barata primeiro". Ele simplesmente revisa todas as estradas muitas vezes até garantir que nada mais melhora. Por isso é mais lento, mas é muito simples e também funciona com custos negativos (o que não é o nosso caso).
+Ele não escolhe "a mais barata primeiro". Ele simplesmente revisa todas as estradas muitas vezes até garantir que nada mais melhora. Por isso é mais lento, mas é muito simples. A complexidade é **O(V · E)**.
+
+A vantagem dele aparece em outros problemas: em grafos **direcionados**, ele também aceita custos negativos, desde que não exista um ciclo de custo negativo. Não é o nosso caso, porque aqui todos os custos são positivos.
+
+Existe também uma versão que para mais cedo, quando uma rodada inteira não muda nada. Aqui foi usada a versão clássica, que sempre faz as 26 rodadas.
 
 ---
 
@@ -243,20 +281,27 @@ Ele não escolhe "a mais barata primeiro". Ele simplesmente revisa todas as estr
 |---|---|---|
 | Como pensa | Explora sempre o mais barato primeiro | Revisa todas as estradas várias vezes |
 | Quando para | Ao chegar no destino | Só depois de todas as rodadas |
+| Complexidade | O((V + E) log V) | O(V · E) |
 | Velocidade | Mais rápido | Mais lento |
-| Custos negativos | Não aceita | Aceita |
+| Custos negativos | Não aceita | Aceita, sem ciclo negativo (em grafos direcionados) |
 
-A tela mostra o **tempo de cada um** em milissegundos, com uma barra proporcional e uma frase como "Dijkstra foi 5.3× mais rápido".
+Depois de cada busca, a tela mostra o card **"Comparação dos algoritmos"**, com o **tempo de cada um** em milissegundos, uma barra proporcional ao tempo e uma frase como "O Dijkstra foi 12,0 vezes mais rápido".
 
 ### Por que 1000 execuções?
 
-Com só 27 capitais, cada algoritmo termina em menos de um centésimo de milésimo de segundo. O relógio do navegador não tem precisão para medir algo tão rápido numa execução só (ele mostraria 0). Então o programa **executa cada algoritmo 1000 vezes e mostra a média**. É como medir 1000 voltas numa pista e dividir por 1000, em vez de tentar cronometrar uma volta de um instante.
+Com só 27 capitais, cada algoritmo termina em menos de um décimo de milissegundo: o Dijkstra em poucos milésimos de milissegundo e o Bellman-Ford em alguns centésimos. O relógio do navegador não tem precisão para medir algo tão rápido numa execução só (ele mostraria 0). Então o programa **executa cada algoritmo 1000 vezes e mostra a média**. É como medir 1000 voltas numa pista e dividir por 1000, em vez de tentar cronometrar uma volta de um instante.
 
-Os tempos mudam um pouco a cada clique (o computador está fazendo outras coisas ao mesmo tempo), mas a diferença entre os algoritmos se mantém.
+### Por que o número muda?
+
+- **A primeira busca é mais lenta.** O navegador otimiza o código JavaScript depois que ele já rodou bastante. Na primeira busca depois de abrir a página, parte das execuções ainda roda sem otimização. Por isso a vantagem do Dijkstra costuma aparecer menor na primeira vez (entre 6 e 8 vezes em Porto Alegre → Manaus) e maior nas seguintes (por volta de 12 vezes).
+- **A vantagem depende da rota.** O Dijkstra para assim que chega ao destino. Quanto mais perto o destino, menos trabalho ele faz. O Bellman-Ford sempre faz as 26 rodadas, seja qual for o destino.
+- **O computador faz outras coisas ao mesmo tempo**, então os números variam um pouco de uma busca para outra.
+
+Em todos os casos, o Dijkstra é o mais rápido.
 
 ### Conferindo se estão certos
 
-Os dois algoritmos devem sempre chegar ao **mesmo custo**. Os dois cards de tempo mostram o custo que cada um encontrou, e eles são iguais. Isso foi testado em todos os pares possíveis de capitais, e também contra uma busca que testa todos os caminhos possíveis, sem nenhuma divergência.
+Os dois algoritmos devem sempre chegar ao **mesmo custo**. No card de comparação, cada algoritmo mostra o custo que encontrou. Você pode conferir escolhendo vários pares de capitais: os dois valores são sempre iguais. Durante o desenvolvimento, isso também foi conferido em todos os pares possíveis de capitais e com vários preços e autonomias, comparando com uma busca que testa todos os caminhos possíveis, sem nenhuma divergência.
 
 ---
 
@@ -266,39 +311,49 @@ Os dois algoritmos devem sempre chegar ao **mesmo custo**. Os dois cards de temp
 
 > Rota inexistente: não existe caminho entre Macapá e São Paulo.
 
-Internamente, quando o custo do destino continua "infinito" no final, significa que ele nunca foi alcançado.
+Internamente, quando o custo do destino continua "infinito" no final, significa que ele nunca foi alcançado, e a função `montarCaminho` devolve "nenhum caminho" (`null`).
 
 **Outros avisos:**
-- **Origem igual ao destino:** pede para escolher capitais diferentes.
-- **Preço ou autonomia zerados, negativos ou em branco:** pede valores maiores que zero.
-- **Arquivo não carregou:** avisa para abrir pelo Live Server.
+
+- **Preço zerado, negativo ou em branco:** mostra "Informe um preço do combustível maior que zero." e coloca o cursor no campo do preço.
+- **Autonomia zerada, negativa ou em branco:** mostra "Informe uma autonomia maior que zero." e coloca o cursor no campo da autonomia.
+- **Origem igual ao destino:** pede para escolher capitais diferentes e coloca o cursor no campo de destino.
+- **Arquivo não carregou:** avisa para abrir a página por um servidor local e conferir se o `capitais.json` está na mesma pasta. Os campos de capital mostram "Capitais indisponíveis".
+
+A cada nova busca, o aviso anterior é trocado pelo novo, então a mensagem na tela sempre corresponde aos dados atuais.
 
 ---
 
 ## 14. A interface, tela por tela
 
 ### Dados da viagem
+
 - **Capital de Origem** e **Capital de Destino:** listas com as 27 capitais, carregadas do arquivo.
-- **Preço do combustível:** valor do litro em reais.
+- **Preço do combustível:** valor do litro em reais. Aceita três casas decimais, como R$ 5,899.
 - **Autonomia:** quantos quilômetros o carro faz com um litro.
 - **Buscar Caminho Mais Barato:** executa a busca. Ao terminar, a página rola até o resultado.
 
 A tela já abre com um exemplo preenchido (Porto Alegre → Manaus, R$ 6,00 por litro, 10 km/L).
 
 ### Caminho de Menor Custo
-- A **sequência de capitais** da rota, com os km de cada trecho e o custo de combustível e pedágio de cada um. No celular, vira uma lista vertical.
-- O **valor total da viagem**, em destaque.
-- O detalhamento: **combustível**, **pedágios** e **distância total**.
 
-### Tempo médio de execução
-- Os tempos do Dijkstra e do Bellman-Ford, com barras e a comparação.
+- O **valor total da viagem**, em destaque, logo no começo.
+- O detalhamento: **combustível**, **pedágios** e **distância total**.
+- A **rota da viagem**, capital por capital. Cada capital mostra o pedágio cobrado nela, e cada seta mostra os km e o combustível do trecho. No celular, a rota vira uma lista vertical.
+
+### Comparação dos algoritmos
+
+- Card próprio com o tempo médio do Dijkstra e do Bellman-Ford, as barras, a frase de comparação e o custo que cada algoritmo encontrou.
 
 ### Grafo das capitais
+
 - Bloco recolhível com o grafo completo (a função Show), em cards.
 
 ### Extras
+
 - Botão **↑** no canto, que aparece ao rolar a página e leva de volta ao topo.
 - Layout que se adapta a telas grandes e a celulares.
+- Navegação pelo teclado, com destaque visível no campo selecionado, e avisos lidos por leitores de tela.
 
 ---
 
@@ -319,14 +374,14 @@ Ao analisar o arquivo, apareceram detalhes que podem enganar:
 
 2. **Macapá não tem vizinhas.** Serve para testar a mensagem de rota inexistente.
 3. **Nomes escritos de forma diferente da oficial.** O arquivo escreve "São Luis" (sem acento) e "Aracajú" (com acento no final). Eles precisam ficar **exatamente assim** em todo o arquivo, senão as ligações se perdem.
-4. **O custo depende do sentido.** Ir de A para B cobra o pedágio de B; ir de B para A cobra o pedágio de A. A distância é a mesma, mas o custo da viagem pode ser diferente na ida e na volta. Por isso o custo é calculado a cada trecho em vez de ser guardado na estrada.
-5. **A ordem de cadastro importa**, por isso o Seed funciona em duas etapas (veja a seção 7).
+4. **O custo depende do sentido.** Ir de A para B cobra o pedágio de B; ir de B para A cobra o pedágio de A. A distância é a mesma, mas o custo da viagem pode ser diferente na ida e na volta. Manaus → Rio Branco custa R$ 887,00, e Rio Branco → Manaus custa R$ 917,00. Por isso o custo é calculado a cada trecho em vez de ser guardado na estrada.
+5. **Cada estrada aparece dos dois lados, com a mesma distância.** Foi conferido que nenhuma estrada tem distância diferente na ida e na volta, o que confirma que o grafo é mesmo não direcionado.
 
 ---
 
 ## 16. Exemplos para testar
 
-Todos com gasolina a **R$ 6,00** e autonomia de **10 km/L**.
+Com gasolina a **R$ 6,00** e autonomia de **10 km/L**:
 
 | Origem → Destino | Resultado esperado |
 |---|---|
@@ -334,6 +389,8 @@ Todos com gasolina a **R$ 6,00** e autonomia de **10 km/L**.
 | Porto Alegre → Manaus | Porto Alegre → Florianópolis → Curitiba → Campo Grande → Cuiabá → Manaus, 4.818 km, **R$ 3.100,80** (R$ 2.890,80 de combustível + R$ 210,00 de pedágios) |
 | Macapá → qualquer capital | **Rota inexistente** |
 | Qualquer capital → ela mesma | Aviso para escolher capitais diferentes |
+
+Com preço de três casas, **R$ 5,899** e **10 km/L**, Porto Alegre → Manaus dá **R$ 3.052,13** (R$ 2.842,13 de combustível + R$ 210,00 de pedágios), e a soma do combustível dos trechos bate com o total.
 
 Experimente também mudar o preço do combustível ou a autonomia e observar como o custo total muda. Em alguns casos, o caminho escolhido muda, porque o peso do combustível em relação aos pedágios muda.
 
@@ -356,6 +413,7 @@ Experimente também mudar o preço do combustível ou a autonomia e observar com
 | **Dijkstra** | Algoritmo que acha o caminho de menor custo explorando sempre o mais barato primeiro. |
 | **Bellman-Ford** | Algoritmo que acha o caminho de menor custo revisando todas as ligações várias vezes. |
 | **Heap** | Estrutura que mantém o menor valor sempre à frente, para pegá-lo rapidamente. |
+| **Complexidade** | Jeito de dizer como o tempo de um algoritmo cresce quando o grafo cresce. O(V · E), por exemplo, cresce com o número de vértices vezes o número de arestas. |
 | **Autonomia** | Quantos quilômetros o carro anda com um litro. |
 | **Pedágio** | Valor cobrado ao chegar numa capital. |
 | **Live Server** | Extensão do VS Code que abre a página por um servidor local. |

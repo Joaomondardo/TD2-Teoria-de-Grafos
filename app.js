@@ -104,14 +104,21 @@ class Grafo {
     return linhas;
   }
 
-  custoDoTrecho(distancia, cidadeDeChegada, precoCombustivel, autonomia) {
+  custoCombustivel(distancia, precoCombustivel, autonomia) {
     const litros = distancia / autonomia;
-    const custoCombustivel = litros * precoCombustivel;
+    const valor = litros * precoCombustivel;
+    return Math.round(valor * 100) / 100;
+  }
+
+  custoDoTrecho(distancia, cidadeDeChegada, precoCombustivel, autonomia) {
+    const combustivel = this.custoCombustivel(distancia, precoCombustivel, autonomia);
     const pedagio = this.vertices.get(cidadeDeChegada).pedagio;
-    return custoCombustivel + pedagio;
+    return combustivel + pedagio;
   }
 
   dijkstra(origem, destino, precoCombustivel, autonomia) {
+    if (!this.vertices.has(origem) || !this.vertices.has(destino)) return null;
+
     const custo = new Map();
     const anterior = new Map();
     const visitado = new Set();
@@ -148,6 +155,8 @@ class Grafo {
   }
 
   bellmanFord(origem, destino, precoCombustivel, autonomia) {
+    if (!this.vertices.has(origem) || !this.vertices.has(destino)) return null;
+
     const custo = new Map();
     const anterior = new Map();
 
@@ -196,7 +205,7 @@ class Grafo {
     for (let i = 0; i < caminho.length - 1; i++) {
       const distancia = this.vertices.get(caminho[i]).vizinhos.get(caminho[i + 1]);
       distanciaTotal += distancia;
-      totalCombustivel += (distancia / autonomia) * precoCombustivel;
+      totalCombustivel += this.custoCombustivel(distancia, precoCombustivel, autonomia);
       totalPedagio += this.vertices.get(caminho[i + 1]).pedagio;
     }
 
@@ -208,6 +217,13 @@ const grafo = new Grafo();
 
 function formatarDinheiro(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatarNumero(valor, casasDecimais) {
+  return valor.toLocaleString("pt-BR", {
+    minimumFractionDigits: casasDecimais,
+    maximumFractionDigits: casasDecimais,
+  });
 }
 
 function medirTempo(algoritmo) {
@@ -276,7 +292,7 @@ function mostrarGrafoNaTela() {
       for (const [vizinho, distancia] of dados.vizinhos) {
         const etiqueta = document.createElement("span");
         etiqueta.className = "vizinho";
-        etiqueta.textContent = `${vizinho} · ${distancia} km`;
+        etiqueta.textContent = `${vizinho} · ${distancia.toLocaleString("pt-BR")} km`;
         vizinhos.appendChild(etiqueta);
       }
       card.appendChild(vizinhos);
@@ -286,6 +302,15 @@ function mostrarGrafoNaTela() {
   }
 
   grafo.show();
+}
+
+function mostrarResumo(resultado, precoCombustivel, autonomia) {
+  const resumo = grafo.resumoDaViagem(resultado.caminho, precoCombustivel, autonomia);
+
+  document.getElementById("valorTotal").textContent = formatarDinheiro(resultado.custoTotal);
+  document.getElementById("valorCombustivel").textContent = formatarDinheiro(resumo.totalCombustivel);
+  document.getElementById("valorPedagio").textContent = formatarDinheiro(resumo.totalPedagio);
+  document.getElementById("distancia").textContent = `${resumo.distanciaTotal.toLocaleString("pt-BR")} km`;
 }
 
 function mostrarCaminho(caminho, precoCombustivel, autonomia) {
@@ -313,23 +338,41 @@ function mostrarCaminho(caminho, precoCombustivel, autonomia) {
 
     if (i < caminho.length - 1) {
       const distancia = grafo.vertices.get(cidade).vizinhos.get(caminho[i + 1]);
-      const combustivel = (distancia / autonomia) * precoCombustivel;
-      const pedagio = grafo.vertices.get(caminho[i + 1]).pedagio;
+      const combustivel = grafo.custoCombustivel(distancia, precoCombustivel, autonomia);
 
       const seta = document.createElement("div");
       seta.className = "seta";
-      seta.textContent = `${distancia} km →`;
+      seta.textContent = `${distancia.toLocaleString("pt-BR")} km →`;
 
       const linhaCombustivel = document.createElement("small");
       linhaCombustivel.textContent = `Combustível ${formatarDinheiro(combustivel)}`;
       seta.appendChild(linhaCombustivel);
-
-      const linhaPedagio = document.createElement("small");
-      linhaPedagio.textContent = `Pedágio ${formatarDinheiro(pedagio)}`;
-      seta.appendChild(linhaPedagio);
       area.appendChild(seta);
     }
   }
+}
+
+function mostrarComparacao(tempoDijkstra, tempoBellmanFord, resultadoDijkstra, resultadoBellmanFord) {
+  const maiorTempo = Math.max(tempoDijkstra, tempoBellmanFord);
+  document.getElementById("barraDijkstra").style.width = `${(tempoDijkstra / maiorTempo) * 100}%`;
+  document.getElementById("barraBellmanFord").style.width = `${(tempoBellmanFord / maiorTempo) * 100}%`;
+
+  const comparacao = document.getElementById("comparacao");
+  if (tempoDijkstra <= tempoBellmanFord) {
+    const vezes = formatarNumero(tempoBellmanFord / tempoDijkstra, 1);
+    comparacao.textContent = `O Dijkstra foi ${vezes} vezes mais rápido`;
+  } else {
+    const vezes = formatarNumero(tempoDijkstra / tempoBellmanFord, 1);
+    comparacao.textContent = `O Bellman-Ford foi ${vezes} vezes mais rápido`;
+  }
+
+  document.getElementById("tempoDijkstra").textContent = `${formatarNumero(tempoDijkstra, 4)} ms`;
+  document.getElementById("tempoBellmanFord").textContent = `${formatarNumero(tempoBellmanFord, 4)} ms`;
+
+  const custoDijkstra = formatarDinheiro(resultadoDijkstra.custoTotal);
+  const custoBellmanFord = formatarDinheiro(resultadoBellmanFord.custoTotal);
+  document.getElementById("custoDijkstra").textContent = `Custo encontrado: ${custoDijkstra}`;
+  document.getElementById("custoBellmanFord").textContent = `Custo encontrado: ${custoBellmanFord}`;
 }
 
 function buscarCaminho() {
@@ -338,56 +381,44 @@ function buscarCaminho() {
   const precoCombustivel = parseFloat(document.getElementById("preco").value);
   const autonomia = parseFloat(document.getElementById("autonomia").value);
 
-  if (!(precoCombustivel > 0) || !(autonomia > 0)) {
-    mostrarErro("Informe um preço do combustível e uma autonomia maiores que zero.");
+  if (!(precoCombustivel > 0)) {
+    mostrarErro("Informe um preço do combustível maior que zero.");
+    document.getElementById("preco").focus({ preventScroll: true });
+    return;
+  }
+
+  if (!(autonomia > 0)) {
+    mostrarErro("Informe uma autonomia maior que zero.");
+    document.getElementById("autonomia").focus({ preventScroll: true });
     return;
   }
 
   if (origem === destino) {
     mostrarErro("A capital de origem e a de destino são iguais. Escolha capitais diferentes.");
+    document.getElementById("destino").focus({ preventScroll: true });
     return;
   }
 
   const resultadoDijkstra = grafo.dijkstra(origem, destino, precoCombustivel, autonomia);
-  const resultadoBellmanFord = grafo.bellmanFord(origem, destino, precoCombustivel, autonomia);
 
   if (resultadoDijkstra === null) {
     mostrarErro(`Rota inexistente: não existe caminho entre ${origem} e ${destino}.`);
     return;
   }
 
+  const resultadoBellmanFord = grafo.bellmanFord(origem, destino, precoCombustivel, autonomia);
   const tempoDijkstra = medirTempo(() => grafo.dijkstra(origem, destino, precoCombustivel, autonomia));
   const tempoBellmanFord = medirTempo(() => grafo.bellmanFord(origem, destino, precoCombustivel, autonomia));
-
-  const resumo = grafo.resumoDaViagem(resultadoDijkstra.caminho, precoCombustivel, autonomia);
 
   document.getElementById("erro").classList.add("hidden");
   document.getElementById("resultado").classList.remove("hidden");
 
-  document.getElementById("valorTotal").textContent = formatarDinheiro(resultadoDijkstra.custoTotal);
-  document.getElementById("valorCombustivel").textContent = formatarDinheiro(resumo.totalCombustivel);
-  document.getElementById("valorPedagio").textContent = formatarDinheiro(resumo.totalPedagio);
-  document.getElementById("distancia").textContent = `${resumo.distanciaTotal.toLocaleString("pt-BR")} km`;
-
+  mostrarResumo(resultadoDijkstra, precoCombustivel, autonomia);
   mostrarCaminho(resultadoDijkstra.caminho, precoCombustivel, autonomia);
-
-  const maiorTempo = Math.max(tempoDijkstra, tempoBellmanFord);
-  document.getElementById("barraDijkstra").style.width = `${(tempoDijkstra / maiorTempo) * 100}%`;
-  document.getElementById("barraBellmanFord").style.width = `${(tempoBellmanFord / maiorTempo) * 100}%`;
-
-  const comparacao = document.getElementById("comparacao");
-  if (tempoDijkstra <= tempoBellmanFord) {
-    comparacao.textContent = `Dijkstra foi ${(tempoBellmanFord / tempoDijkstra).toFixed(1)}× mais rápido`;
-  } else {
-    comparacao.textContent = `Bellman-Ford foi ${(tempoDijkstra / tempoBellmanFord).toFixed(1)}× mais rápido`;
-  }
-
-  document.getElementById("tempoDijkstra").textContent = `${tempoDijkstra.toFixed(4)} ms`;
-  document.getElementById("tempoBellmanFord").textContent = `${tempoBellmanFord.toFixed(4)} ms`;
-  document.getElementById("custoDijkstra").textContent = `Custo: ${formatarDinheiro(resultadoDijkstra.custoTotal)}`;
-  document.getElementById("custoBellmanFord").textContent = `Custo: ${formatarDinheiro(resultadoBellmanFord.custoTotal)}`;
+  mostrarComparacao(tempoDijkstra, tempoBellmanFord, resultadoDijkstra, resultadoBellmanFord);
 
   document.getElementById("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("tituloResultado").focus({ preventScroll: true });
 }
 
 async function iniciar() {
@@ -401,7 +432,10 @@ async function iniciar() {
   } catch (erro) {
     document.getElementById("origem").innerHTML = "<option value=''>Capitais indisponíveis</option>";
     document.getElementById("destino").innerHTML = "<option value=''>Capitais indisponíveis</option>";
-    mostrarErro("Não foi possível ler o arquivo capitais.json. Abra a página pelo Live Server do VS Code.");
+    mostrarErro(
+      "Não foi possível carregar o arquivo capitais.json. Abra a página por um servidor local " +
+        "(por exemplo, o Live Server do VS Code) e confira se o arquivo está na mesma pasta."
+    );
   }
 }
 

@@ -38,19 +38,19 @@
           <label for="preco">Preço do combustível</label>
           <div class="com-unidade">
             <span class="unidade antes">R$</span>
-            <input type="number" id="preco" class="entrada-preco" step="any" min="0.01" value="6.00" required />
+            <input type="number" id="preco" class="entrada-preco" step="any" value="6.00" aria-describedby="dicaPreco" />
             <span class="unidade depois">por litro</span>
           </div>
-          <small class="dica">Exemplo: gasolina por volta de R$ 6,00</small>
+          <small id="dicaPreco" class="dica">Valor em reais por litro. Exemplo: gasolina por volta de R$ 6,00</small>
         </div>
 
         <div class="campo">
           <label for="autonomia">Autonomia do veículo</label>
           <div class="com-unidade">
-            <input type="number" id="autonomia" class="entrada-autonomia" step="any" min="0.1" value="10" required />
+            <input type="number" id="autonomia" class="entrada-autonomia" step="any" value="10" aria-describedby="dicaAutonomia" />
             <span class="unidade depois">km/L</span>
           </div>
-          <small class="dica">Carros costumam fazer de 8 a 14 km/L</small>
+          <small id="dicaAutonomia" class="dica">Quilômetros por litro. Carros costumam fazer de 8 a 14 km/L</small>
         </div>
 
         <button type="submit" class="botao">Buscar Caminho Mais Barato</button>
@@ -59,54 +59,60 @@
       <div id="erro" class="erro hidden" role="alert"></div>
     </section>
 
-    <section id="resultado" class="card hidden" aria-live="polite">
-      <h2>Caminho de Menor Custo</h2>
+    <div id="resultado" class="hidden">
+      <section class="card">
+        <h2 id="tituloResultado" class="titulo-resultado" tabindex="-1">Caminho de Menor Custo</h2>
 
-      <div id="caminho" class="caminho"></div>
+        <div class="total">
+          <span>Valor total da viagem</span>
+          <strong id="valorTotal"></strong>
+        </div>
 
-      <div class="total">
-        <span>Valor total da viagem</span>
-        <strong id="valorTotal"></strong>
-      </div>
+        <div class="valores">
+          <div class="valor">
+            <span>Combustível</span>
+            <strong id="valorCombustivel"></strong>
+          </div>
+          <div class="valor">
+            <span>Pedágios</span>
+            <strong id="valorPedagio"></strong>
+          </div>
+          <div class="valor">
+            <span>Distância</span>
+            <strong id="distancia"></strong>
+          </div>
+        </div>
 
-      <div class="valores">
-        <div class="valor">
-          <span>Combustível</span>
-          <strong id="valorCombustivel"></strong>
-        </div>
-        <div class="valor">
-          <span>Pedágios</span>
-          <strong id="valorPedagio"></strong>
-        </div>
-        <div class="valor">
-          <span>Distância</span>
-          <strong id="distancia"></strong>
-        </div>
-      </div>
+        <h3>Rota da viagem</h3>
+        <div id="caminho" class="caminho"></div>
+      </section>
 
-      <h3>Tempo médio de execução (1000 execuções)</h3>
-      <p id="comparacao" class="comparacao"></p>
-      <p class="nota-tempo">Os tempos variam um pouco a cada execução, mas a diferença entre os algoritmos se mantém.</p>
-      <div class="tempos">
-        <div class="tempo">
-          <span>Dijkstra com Heap</span>
-          <strong id="tempoDijkstra"></strong>
-          <div class="trilho"><div id="barraDijkstra" class="barra"></div></div>
-          <small id="custoDijkstra"></small>
+      <section class="card card-comparacao">
+        <h2>Comparação dos algoritmos</h2>
+        <p class="explicacao">Tempo médio que cada algoritmo levou para encontrar esta rota, medido em 1000 execuções.</p>
+        <p id="comparacao" class="comparacao"></p>
+        <div class="tempos">
+          <div class="tempo">
+            <span>Dijkstra com Heap</span>
+            <strong id="tempoDijkstra"></strong>
+            <div class="trilho"><div id="barraDijkstra" class="barra"></div></div>
+            <small id="custoDijkstra"></small>
+          </div>
+          <div class="tempo">
+            <span>Bellman-Ford</span>
+            <strong id="tempoBellmanFord"></strong>
+            <div class="trilho"><div id="barraBellmanFord" class="barra"></div></div>
+            <small id="custoBellmanFord"></small>
+          </div>
         </div>
-        <div class="tempo">
-          <span>Bellman-Ford</span>
-          <strong id="tempoBellmanFord"></strong>
-          <div class="trilho"><div id="barraBellmanFord" class="barra"></div></div>
-          <small id="custoBellmanFord"></small>
-        </div>
-      </div>
-    </section>
+        <p class="nota-tempo">Os tempos mudam a cada busca, e a primeira costuma ser mais lenta porque o navegador ainda está otimizando o código. A vantagem do Dijkstra também depende da rota: ele para assim que chega ao destino, enquanto o Bellman-Ford sempre revisa todas as estradas.</p>
+      </section>
+    </div>
 
     <section class="card">
       <details>
-        <summary>Grafo das capitais</summary>
-        <p class="explicacao">Cada capital (vértice) e as capitais vizinhas (arestas) com a distância em km.</p>
+        <summary><h2>Grafo das capitais</h2></summary>
+        <p class="explicacao">Cada capital (vértice), o pedágio cobrado ao chegar nela e as capitais vizinhas (arestas) com a distância em km, na ordem do arquivo capitais.json.</p>
         <div id="listaGrafo" class="lista-grafo"></div>
       </details>
     </section>
@@ -118,7 +124,7 @@
     </div>
   </footer>
 
-  <button type="button" id="botaoTopo" class="botao-topo" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+  <button type="button" id="botaoTopo" class="botao-topo" aria-label="Voltar ao topo">↑</button>
 
   <script src="app.js"></script>
 </body>

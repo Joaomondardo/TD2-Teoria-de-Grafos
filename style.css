@@ -1,12 +1,14 @@
 :root {
+  color-scheme: dark;
   --fundo: #0f172a;
   --card: #1e293b;
   --card-escuro: #0b1220;
   --borda: #334155;
+  --borda-campo: #64748b;
   --texto: #f1f5f9;
   --texto-claro: #b6c2d2;
   --verde: #10b981;
-  --verde-escuro: #059669;
+  --verde-claro: #34d399;
   --azul: #38bdf8;
   --vermelho: #ef4444;
 }
@@ -70,6 +72,14 @@ body {
   margin: 1.5rem 0 0.5rem;
 }
 
+.card-comparacao {
+  margin-top: 1.25rem;
+}
+
+.titulo-resultado:focus {
+  outline: none;
+}
+
 .formulario {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -92,9 +102,10 @@ input {
   width: 100%;
   background: var(--card-escuro);
   color: var(--texto);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--borda-campo);
   border-radius: 8px;
   padding: 0.65rem 0.8rem;
+  font-family: inherit;
   font-size: 1rem;
 }
 
@@ -146,6 +157,7 @@ summary:focus-visible {
   grid-column: 1 / -1;
   background: var(--verde);
   color: #052e16;
+  font-family: inherit;
   font-weight: 700;
   font-size: 1.05rem;
   border: none;
@@ -155,7 +167,7 @@ summary:focus-visible {
 }
 
 .botao:hover {
-  background: var(--verde-escuro);
+  background: var(--verde-claro);
 }
 
 .botao:active {
@@ -188,7 +200,6 @@ summary:focus-visible {
   border: 1px solid var(--borda);
   border-radius: 10px;
   padding: 1rem;
-  margin-bottom: 1rem;
 }
 
 .cidade {
@@ -283,13 +294,13 @@ summary:focus-visible {
   border: 1px solid var(--verde);
   border-radius: 999px;
   padding: 0.2rem 0.9rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .nota-tempo {
   font-size: 0.85rem;
   color: var(--texto-claro);
-  margin-bottom: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .rodape {
@@ -319,6 +330,10 @@ summary {
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+summary h2 {
+  display: inline;
 }
 
 .explicacao {
@@ -387,6 +402,7 @@ summary {
   border-radius: 50%;
   background: var(--verde);
   color: #052e16;
+  font-family: inherit;
   font-size: 1.4rem;
   font-weight: 700;
   cursor: pointer;
@@ -402,7 +418,7 @@ summary {
 }
 
 .botao-topo:hover {
-  background: var(--verde-escuro);
+  background: var(--verde-claro);
 }
 
 @media (max-width: 640px) {
@@ -412,6 +428,16 @@ summary {
 
   .total strong {
     font-size: 2rem;
+  }
+
+  .valores {
+    gap: 0.5rem;
+  }
+
+  .valor {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
   }
 
   .caminho {
@@ -427,8 +453,7 @@ summary {
     border-left: 2px solid var(--verde);
   }
 
-  .lista-grafo {
-    max-height: 60vh;
-    overflow-y: auto;
+  .rodape {
+    padding-bottom: 5.5rem;
   }
 }
