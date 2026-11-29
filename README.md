@@ -291,9 +291,25 @@ Depois de cada busca, a tela mostra o card **"Comparação dos algoritmos"**, co
 
 Com só 27 capitais, cada algoritmo termina em menos de um décimo de milissegundo: o Dijkstra em poucos milésimos de milissegundo e o Bellman-Ford em alguns centésimos. O relógio do navegador não tem precisão para medir algo tão rápido numa execução só (ele mostraria 0). Então o programa **executa cada algoritmo 1000 vezes e mostra a média**. É como medir 1000 voltas numa pista e dividir por 1000, em vez de tentar cronometrar uma volta de um instante.
 
+### O aquecimento de 50 ms
+
+Antes de cronometrar, cada algoritmo roda durante **50 milissegundos sem contar o tempo**. É o "aquecimento", feito no começo da função `medirTempo`.
+
+Ele existe porque o navegador **otimiza o código JavaScript depois que ele já rodou bastante**, e essa otimização leva alguns milissegundos para ficar pronta. Sem o aquecimento, a primeira busca depois de abrir a página media o Dijkstra antes de o código estar otimizado: a tela mostrava o Dijkstra só 6 vezes mais rápido, e as buscas seguintes, 12 vezes. Era o mesmo algoritmo, só que medido "frio".
+
+O tempo do aquecimento foi escolhido com testes no navegador, sempre na rota Porto Alegre → Manaus:
+
+| Aquecimento | Primeira busca | Duração de cada busca |
+|---|---|---|
+| nenhum | cerca de 6 vezes mais rápido | 0,06 s |
+| 10 ms | cerca de 9 vezes | 0,08 s |
+| 20 ms | cerca de 12 vezes (no limite) | 0,10 s |
+| **50 ms** | **cerca de 12 vezes** | **0,16 s** |
+
+Com 50 ms, a primeira busca já mostra o mesmo resultado das seguintes, e sobra folga para computadores mais lentos, que demoram mais para otimizar o código. A busca continua rápida para quem usa.
+
 ### Por que o número muda?
 
-- **A primeira busca é mais lenta.** O navegador otimiza o código JavaScript depois que ele já rodou bastante. Na primeira busca depois de abrir a página, parte das execuções ainda roda sem otimização. Por isso a vantagem do Dijkstra costuma aparecer menor na primeira vez (entre 6 e 8 vezes em Porto Alegre → Manaus) e maior nas seguintes (por volta de 12 vezes).
 - **A vantagem depende da rota.** O Dijkstra para assim que chega ao destino. Quanto mais perto o destino, menos trabalho ele faz. O Bellman-Ford sempre faz as 26 rodadas, seja qual for o destino.
 - **O computador faz outras coisas ao mesmo tempo**, então os números variam um pouco de uma busca para outra.
 

@@ -227,6 +227,12 @@ function formatarNumero(valor, casasDecimais) {
 }
 
 function medirTempo(algoritmo) {
+  const tempoDeAquecimento = 50;
+  const fimDoAquecimento = performance.now() + tempoDeAquecimento;
+  while (performance.now() < fimDoAquecimento) {
+    algoritmo();
+  }
+
   const vezes = 1000;
   const inicio = performance.now();
   for (let i = 0; i < vezes; i++) {

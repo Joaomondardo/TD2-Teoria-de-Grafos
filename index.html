@@ -89,7 +89,7 @@
 
       <section class="card card-comparacao">
         <h2>Comparação dos algoritmos</h2>
-        <p class="explicacao">Tempo médio que cada algoritmo levou para encontrar esta rota, medido em 1000 execuções.</p>
+        <p class="explicacao">Tempo médio que cada algoritmo levou para encontrar esta rota, medido em 1000 execuções, depois de 50 ms de aquecimento.</p>
         <p id="comparacao" class="comparacao"></p>
         <div class="tempos">
           <div class="tempo">
@@ -105,7 +105,7 @@
             <small id="custoBellmanFord"></small>
           </div>
         </div>
-        <p class="nota-tempo">Os tempos mudam a cada busca, e a primeira costuma ser mais lenta porque o navegador ainda está otimizando o código. A vantagem do Dijkstra também depende da rota: ele para assim que chega ao destino, enquanto o Bellman-Ford sempre revisa todas as estradas.</p>
+        <p class="nota-tempo">Os tempos mudam um pouco a cada busca. A vantagem do Dijkstra depende da rota: ele para assim que chega ao destino, enquanto o Bellman-Ford sempre revisa todas as estradas.</p>
       </section>
     </div>
 
