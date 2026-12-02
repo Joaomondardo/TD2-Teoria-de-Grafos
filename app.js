@@ -107,7 +107,7 @@ class Grafo {
   custoCombustivel(distancia, precoCombustivel, autonomia) {
     const litros = distancia / autonomia;
     const valor = litros * precoCombustivel;
-    return Math.round(valor * 100) / 100;
+    return valor;
   }
 
   custoDoTrecho(distancia, cidadeDeChegada, precoCombustivel, autonomia) {
@@ -194,7 +194,9 @@ class Grafo {
       cidade = anterior.get(cidade);
     }
 
-    return { caminho: caminho, custoTotal: custo.get(destino) };
+    // O pedágio da cidade de chegada não entra no custo total.
+    const pedagioDoDestino = this.vertices.get(destino).pedagio;
+    return { caminho: caminho, custoTotal: custo.get(destino) - pedagioDoDestino };
   }
 
   resumoDaViagem(caminho, precoCombustivel, autonomia) {
@@ -206,7 +208,10 @@ class Grafo {
       const distancia = this.vertices.get(caminho[i]).vizinhos.get(caminho[i + 1]);
       distanciaTotal += distancia;
       totalCombustivel += this.custoCombustivel(distancia, precoCombustivel, autonomia);
-      totalPedagio += this.vertices.get(caminho[i + 1]).pedagio;
+      // Pedágio do destino final não entra no total.
+      if (i < caminho.length - 2) {
+        totalPedagio += this.vertices.get(caminho[i + 1]).pedagio;
+      }
     }
 
     return { distanciaTotal: distanciaTotal, totalCombustivel: totalCombustivel, totalPedagio: totalPedagio };
@@ -335,7 +340,7 @@ function mostrarCaminho(caminho, precoCombustivel, autonomia) {
     if (i === 0) {
       detalhe.textContent = "Partida";
     } else if (i === caminho.length - 1) {
-      detalhe.textContent = `Destino · Pedágio ${pedagioDaCidade}`;
+      detalhe.textContent = "Destino";
     } else {
       detalhe.textContent = `Pedágio ${pedagioDaCidade}`;
     }
